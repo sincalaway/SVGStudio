@@ -1,46 +1,47 @@
-// Cloudflare Pages Functions 原生写法
+// Cloudflare Pages Function：GET /logo/svg/get?k=<分类>&p=<页码>
+// 从静态 db.json 读取分类下的 SVG 文件名并分页返回（每页 20 个）。
+const PAGE_SIZE = 20;
+const JSON_HEADERS = { 'Content-Type': 'application/json;charset=UTF-8' };
+
+// 同一 isolate 内复用解析结果，避免每次请求都重新拉取并解析 130KB 的 db.json
+let dbCache = null;
+
+async function loadDb(env, request) {
+    if (dbCache) return dbCache;
+    const res = await env.ASSETS.fetch(new URL('/db.json', request.url));
+    if (!res.ok) throw new Error('db.json HTTP ' + res.status);
+    dbCache = await res.json();
+    return dbCache;
+}
+
+function json(body, { status = 200, cache = 'no-store' } = {}) {
+    return new Response(JSON.stringify(body), {
+        status,
+        headers: { ...JSON_HEADERS, 'Cache-Control': cache }
+    });
+}
+
 export async function onRequestGet(context) {
     const { request, env } = context;
     const url = new URL(request.url);
-    
-    // 获取前端传来的分类和页码
-    const category = url.searchParams.get('k');
-    const page = parseInt(url.searchParams.get('p')) || 1;
-    const pageSize = 20;
+    const category = url.searchParams.get('k') || '';
+    const page = Math.max(1, parseInt(url.searchParams.get('p'), 10) || 1);
 
     try {
-        // 🌟 核心魔法：向 Cloudflare 请求我们根目录的静态文件 db.json
-        const dbUrl = new URL('/db.json', request.url);
-        const response = await env.ASSETS.fetch(dbUrl);
-        const db = await response.json();
+        const db = await loadDb(env, request);
 
-        // 如果找不到分类
-        if (!db[category]) {
-            return new Response(JSON.stringify({ code: 404, msg: '找不到该分类', data: [] }), {
-                headers: { 'Content-Type': 'application/json;charset=UTF-8' }
-            });
+        // 仅接受 db.json 自身的键，避免 __proto__ 等原型属性被当成分类
+        if (!Object.prototype.hasOwnProperty.call(db, category) || !Array.isArray(db[category])) {
+            return json({ code: 404, msg: '找不到该分类', data: [] });
         }
 
-        // 分页逻辑
-        const allFiles = db[category];
-        const startIndex = (page - 1) * pageSize;
-        const paginatedFiles = allFiles.slice(startIndex, startIndex + pageSize);
+        const start = (page - 1) * PAGE_SIZE;
+        // 前端约定：文件名前加 3 位占位前缀 "xxx"
+        const data = db[category].slice(start, start + PAGE_SIZE).map((file) => `xxx${file}`);
 
-        // 加上魔法垫片 xxx 返回给前端
-        const svgList = paginatedFiles.map(file => `xxx${file}`);
-
-        return new Response(JSON.stringify({
-            code: 200,
-            msg: 'success',
-            data: svgList
-        }), {
-            headers: { 'Content-Type': 'application/json;charset=UTF-8' }
-        });
-        
+        return json({ code: 200, msg: 'success', data }, { cache: 'public, max-age=300' });
     } catch (err) {
-        // 如果出错，返回错误信息方便排查
-        return new Response(JSON.stringify({ code: 500, msg: '服务器读取JSON失败: ' + err.message, data: [] }), {
-            headers: { 'Content-Type': 'application/json;charset=UTF-8' }
-        });
+        dbCache = null;
+        return json({ code: 500, msg: '服务器读取 JSON 失败: ' + err.message, data: [] });
     }
 }

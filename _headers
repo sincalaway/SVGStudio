@@ -1,0 +1,27 @@
+# Cloudflare Pages 响应头
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+# 入口与数据：每次校验，保证部署后立即生效
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/db.json
+  Cache-Control: public, max-age=300
+
+# 带 ?v= 版本号引用的脚本/样式与静态图片
+/static/*
+  Cache-Control: public, max-age=604800
+/lib/*
+  Cache-Control: public, max-age=604800
+/cloud/*
+  Cache-Control: public, max-age=604800
+
+# 5000+ 矢量素材，内容基本不变
+/graphic-pro/min/*
+  Cache-Control: public, max-age=2592000
+/graphic-pro/preview/*
+  Cache-Control: public, max-age=2592000

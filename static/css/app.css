@@ -1061,7 +1061,7 @@ textarea.focus {
     content: "";
     position: absolute;
     left: 15px;
-    background: url(../../../localhost:8361/qrdream/static/theme/default/loading-2.gif);
+    background: url(/cloud/puff.svg);
     top: 10px;
     width: 20px;
     height: 20px;
@@ -4095,7 +4095,7 @@ fieldset[disabled] .multiselect {
 }
 
 .sng .right-btn .payitem.loading[data-v-497f5e95] {
-    background-image: url(/qrdream/static/theme/default/loading-2.gif);
+    background-image: url(/cloud/puff.svg);
     background-position: 50%;
     background-repeat: no-repeat;
     background-size: auto
@@ -4132,7 +4132,7 @@ fieldset[disabled] .multiselect {
     right: 0;
     z-index: 2222;
     background-color: hsla(0, 0%, 100%, .87);
-    background-image: url(/qrdream/static/theme/default/loading-2.gif);
+    background-image: url(/cloud/puff.svg);
     background-position: 50%;
     background-repeat: no-repeat;
     position: absolute
@@ -5813,7 +5813,7 @@ fieldset[disabled] .multiselect {
 }
 
 .toolbar__wrapper .toolbar__button--transparency {
-    background-image: url(https://static.canva.com/static/images/toolbar/transparency.svg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 15'%3E%3Cpath fill='%23bbb' d='M0 0h7v5H0zM14 0h7v5h-7zM7 5h7v5H7zM0 10h7v5H0zM14 10h7v5h-7z'/%3E%3Cpath fill='none' stroke='%23999' d='M.5.5h20v14H.5z'/%3E%3C/svg%3E");
     background-size: 21px 15px;
     margin-top: -1.5px
 }
@@ -6298,7 +6298,7 @@ fieldset[disabled] .multiselect {
     height: auto;
     float: left;
     display: block;
-    background: url(/graphic-pro/graphic-pro-512-512.png);
+    background: url(/logo-wordmark-light.svg) 0 50%/contain no-repeat;
     width: 145px;
     margin-top: -7px;
     background-position: 0 0;
